@@ -581,6 +581,30 @@ Gets where the phone copy (`Phone/saldo-phone.db` next to the database) is and i
 - **Used in:**
   - `src/features/settings/PhoneCopyLine.tsx` (PhoneCopyLine → SettingsPage, refreshed every 5 s while open)
 
+### `getGlanceState`
+
+Android app only. Gets the copy the phone shows (`shown.writtenAt`, or `null` before a file was picked) and the problem of the last pick or refresh.
+
+- **BE command:** `get_glance_state` → `src-tauri/src/features/glance/phone.rs`
+- **Used in:**
+  - `src/features/phone/usePhoneGlance.ts` (useGlanceState → PhoneApp)
+
+### `pickPhoneCopy`
+
+Android app only. Opens Android's file picker, keeps the permission to read the picked file, and adopts it as the copy the phone shows. Returns the new glance state.
+
+- **BE command:** `pick_phone_copy` → `src-tauri/src/features/glance/phone.rs` (through `PhoneFilePlugin.kt`)
+- **Used in:**
+  - `src/features/phone/usePhoneGlance.ts` (usePhoneFile → PhoneApp, PhoneDashboard's problem note)
+
+### `refreshPhoneCopy`
+
+Android app only. Reads the picked file again and adopts it when it passes the checks; otherwise keeps the last good copy and reports the problem.
+
+- **BE command:** `refresh_phone_copy` → `src-tauri/src/features/glance/phone.rs` (through `PhoneFilePlugin.kt`)
+- **Used in:**
+  - `src/features/phone/usePhoneGlance.ts` (usePhoneFile and useRefreshWhenShown → PhoneApp: on start, when the app comes back to the screen, and the Refresh button)
+
 ---
 
 ## Assets & Custom Units
