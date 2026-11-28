@@ -283,6 +283,21 @@ fn a_recorded_batch_shows_in_the_context_and_undoes() {
     assert_eq!(undo["alreadyUndone"], false);
 }
 
+#[test]
+fn a_committed_batch_writes_the_phone_copy_and_a_dry_run_does_not() {
+    let seeded = seeded();
+    let copy = seeded.dir.path().join("Phone").join("saldo-phone.db");
+    let batch = orange_invoice(&seeded, "FV2");
+
+    let (_, reviewed) = call(&seeded.dir, "record_batch", batch.clone());
+    assert!(!copy.exists());
+    let (ok, receipt) = call(&seeded.dir, "record_batch", approved(batch, &reviewed));
+
+    assert!(ok, "{receipt}");
+    let copied = Connection::open(&copy).unwrap();
+    assert_eq!(entries_with_ref(&copied, "invoice:35697270/FV2"), 1);
+}
+
 fn entries_with_ref(conn: &Connection, source_ref: &str) -> i64 {
     conn.query_row(
         "SELECT COUNT(*) FROM event WHERE source_ref = ?1",

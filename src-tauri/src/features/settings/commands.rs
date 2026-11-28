@@ -283,6 +283,9 @@ fn relocate_db(
         for failure in crate::db::remove_db_files(&old_path) {
             eprintln!("[relocate_db] could not delete the old database file {failure}");
         }
+        if let Err(failure) = crate::features::phone_copy::remove(&old_path) {
+            eprintln!("[relocate_db] could not delete the old phone copy {failure}");
+        }
     }
     Ok(())
 }
@@ -515,6 +518,25 @@ mod tests {
                 .as_deref(),
             Some("written-before-move")
         );
+    }
+
+    #[test]
+    fn a_move_takes_the_phone_copy_beside_the_old_database_away() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = test_state(dir.path());
+        let old_path = state.db_path.lock().unwrap().clone();
+        crate::features::phone_copy::write(
+            &state.conn().unwrap(),
+            &old_path,
+            "2026-11-28T14:00:00",
+        )
+        .unwrap();
+        let target = dir.path().join("custom");
+        std::fs::create_dir_all(&target).unwrap();
+
+        relocate_db(&state, &target, "move", ConfigAction::WriteCustom).unwrap();
+
+        assert_eq!(file_names(&state.app_data_dir), ["db-location.json"]);
     }
 
     #[test]

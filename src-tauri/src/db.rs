@@ -104,7 +104,7 @@ pub fn copy_db(conn: &Connection, dest: &Path) -> Result<(), AppError> {
     copied
 }
 
-fn vacuum_into(conn: &Connection, dest: &Path) -> Result<(), AppError> {
+pub(crate) fn vacuum_into(conn: &Connection, dest: &Path) -> Result<(), AppError> {
     let dest_str = dest
         .to_str()
         .ok_or_else(|| AppError::from(format!("Unsupported path: {}", dest.display())))?;

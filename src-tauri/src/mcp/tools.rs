@@ -182,6 +182,23 @@ where
     }
 }
 
+/// Whether a write tool's call committed, so the phone copy follows it.
+trait Committed {
+    fn committed(&self) -> bool;
+}
+
+impl Committed for BatchReceipt {
+    fn committed(&self) -> bool {
+        !self.dry_run
+    }
+}
+
+impl Committed for UndoReceipt {
+    fn committed(&self) -> bool {
+        !self.already_undone
+    }
+}
+
 /// A write tool gets its transaction from `begin_write`, which re-checks the database under
 /// the write lock.
 fn write_tool<I, O>(
@@ -191,7 +208,7 @@ fn write_tool<I, O>(
 ) -> Tool
 where
     I: DeserializeOwned + JsonSchema + 'static,
-    O: Serialize + 'static,
+    O: Serialize + Committed + 'static,
 {
     Tool {
         name,
@@ -202,7 +219,11 @@ where
         run: Box::new(move |_, db, arguments| {
             let input = parse_arguments(arguments)?;
             let txn = db.begin_write().map_err(ToolFailure::Unavailable)?;
-            output_value(handler(txn, input)?)
+            let output = handler(txn, input)?;
+            if output.committed() {
+                crate::features::phone_copy::write_after_commit(&db.conn, &db.path);
+            }
+            output_value(output)
         }),
     }
 }

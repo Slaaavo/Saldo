@@ -33,6 +33,8 @@ pub struct AppState {
     /// change). An async task that read from one database and wants to write after an await
     /// compares it first, so its result never lands in a different database.
     db_generation: AtomicU64,
+    /// The phone copy's last write in this run, for Settings.
+    pub phone_copy: Mutex<features::phone_copy::PhoneCopyState>,
 }
 
 impl AppState {
@@ -50,6 +52,7 @@ impl AppState {
             db_path: Mutex::new(db_path),
             fallback_warning: AtomicBool::new(fallback_warning),
             db_generation: AtomicU64::new(0),
+            phone_copy: Mutex::new(features::phone_copy::PhoneCopyState::Pending),
         }
     }
 
@@ -215,6 +218,7 @@ pub fn run() {
             }
 
             app.manage(AppState::new(conn, app_dir, db_path, fallback_warning));
+            features::phone_copy::start_watcher(app.handle().clone());
 
             // Spawn background FX rate fetch — non-blocking, errors are logged.
             let handle = app.handle().clone();
@@ -319,6 +323,7 @@ pub fn run() {
             features::book_unexplained_difference,
             features::delete_balance_check,
             features::find_difference_causes,
+            features::get_phone_copy_status,
         ])
         .run(tauri_context())
         .expect("error while running tauri application");
