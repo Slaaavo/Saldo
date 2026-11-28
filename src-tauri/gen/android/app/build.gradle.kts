@@ -13,7 +13,32 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val releaseKey = file("${System.getProperty("user.home")}/.android/saldo-release.jks")
+val buildsRelease = gradle.startParameter.taskNames.any { it.contains("Release") }
+
 android {
+    signingConfigs {
+        if (releaseKey.exists() && buildsRelease) {
+            create("release") {
+                val lookup = providers.exec {
+                    commandLine("security", "find-generic-password", "-s", "saldo-android-release", "-w")
+                    isIgnoreExitValue = true
+                }
+                val exitValue = lookup.result.get().exitValue
+                if (exitValue != 0) {
+                    throw GradleException(
+                        "Could not read the password of $releaseKey from the login keychain (security exited $exitValue). " +
+                            "If it is missing, store it with: security add-generic-password -a saldo -s saldo-android-release -w"
+                    )
+                }
+                val password = lookup.standardOutput.asText.get().trimEnd('\n')
+                storeFile = releaseKey
+                storePassword = password
+                keyAlias = "saldo"
+                keyPassword = password
+            }
+        }
+    }
     compileSdk = 36
     namespace = "com.teamsumbal.saldo"
     defaultConfig {
@@ -37,6 +62,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }

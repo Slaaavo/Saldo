@@ -45,4 +45,4 @@ Drive the emulator with `adb`, not computer use: `adb shell am start -n com.team
 
 - Last driven end to end on 2026-11-28 on the emulator with the Saldo Dev copy of run `20261128-140423-feat-phone-copy`: all sub-features. Left to Spend 31 171.40 EUR and Total Balance 26 351.40 EUR matched Saldo Dev's dashboard.
 - MEGA itself was not driven: the user's phone sync is the check that remains.
-- A debug APK is signed with this Mac's debug key, so an update installs over it only when built on this Mac.
+- Drive the recipe with the debug APK: `run-as` works only on a debuggable app. The phone runs the release APK (see `CLAUDE.md` → Commands), and the two have different keys, so `adb uninstall com.teamsumbal.saldo` before switching between them. The release APK was last checked on 2026-11-28: `apksigner verify --print-certs` shows `CN=Saldo`, `run-as` says `package not debuggable`, and pick, refresh and restart work as with the debug APK.
