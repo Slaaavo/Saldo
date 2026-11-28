@@ -27,7 +27,7 @@ case "${1:-}" in
   db)
     name="${2:?usage: evidence.sh db <name> <sql>}"
     sql="${3:?usage: evidence.sh db <name> <sql>}"
-    { echo "-- $DEV_DB (read-only)"; echo "-- $sql"; sqlite3 -header -column "file:$DEV_DB?mode=ro" "$sql"; } > "$EVIDENCE/$name.txt"
+    { echo "-- $DEV_DB (read-only)"; echo "-- $sql"; dev_db_query -header -column "$DEV_DB" "$sql"; } > "$EVIDENCE/$name.txt"
     cat "$EVIDENCE/$name.txt"
     echo "$EVIDENCE/$name.txt"
     ;;

@@ -25,6 +25,9 @@ port_pid() { lsof -nP -t -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | head -1; }
 pid_cwd() { lsof -nP -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1; }
 app_pid() { [ -e "$APP_BIN" ] && lsof -nP -t "$APP_BIN" 2>/dev/null | head -1; }
 strip_ansi() { sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g'; }
-dev_db_migrations() { sqlite3 "file:$DEV_DB?mode=ro" "select filename from _migrations order by filename" 2>/dev/null; }
+# A read-only open of a WAL database fails once a clean close has deleted its -shm file, so these
+# reads open read-write with query_only, which refuses every write.
+dev_db_query() { sqlite3 -cmd "PRAGMA query_only = ON" "$@"; }
+dev_db_migrations() { dev_db_query "$DEV_DB" "select filename from _migrations order by filename" 2>/dev/null; }
 repo_migrations() { ls "$W/migrations" | grep '\.sql$' | sort; }
 load_run_env() { [ -f "$RUN_ENV" ] && . "$RUN_ENV"; }
