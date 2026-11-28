@@ -1166,3 +1166,23 @@ taxModels:
       rateInvalid: "Profit left from earlier years, row {{row}}: the dividend tax must be between 0 and 100%"
       yearNotBefore: "Profit left from earlier years, row {{row}}: the year must be before {{year}}"
       yearDuplicate: "Profit left from earlier years, row {{row}}: this year is already listed"
+
+phone:
+  dataFrom: "Data from {{date}}, {{time}}"
+  refresh: "Refresh"
+  moreTotals: "Other totals"
+  fewerTotals: "Hide other totals"
+  showAll: "Show all {{count}}"
+  showFewer: "Show fewer"
+  openAgain: "Open the file"
+  openOther: "Open another file"
+  noCopy:
+    title: "Open your Saldo copy"
+    body: "Saldo on your Mac writes saldo-phone.db into a Phone folder next to its database. Sync that folder to this phone, then open the file here."
+    button: "Open saldo-phone.db"
+  problems:
+    unreadable: "The file could not be read. A sync may still be writing it, so try Refresh in a moment."
+    notPhoneCopy: "This file is not the phone copy. Open saldo-phone.db from the Phone folder."
+    newerSaldo: "This file comes from a newer Saldo. Update Saldo on this phone."
+    cannotOpen: "Saldo could not open the file on this phone. Open it again."
+    noAccess: "Saldo can no longer read the file. Open it again."

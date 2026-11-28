@@ -1,0 +1,15 @@
+{
+  "productName": "Saldo",
+  "build": {
+    "beforeBuildCommand": "pnpm build:phone",
+    "frontendDist": "../dist-phone"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Saldo",
+        "url": "phone.html"
+      }
+    ]
+  }
+}

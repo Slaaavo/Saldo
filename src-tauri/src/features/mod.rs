@@ -7,6 +7,8 @@ pub mod csv_profiles;
 pub mod currency;
 pub mod ekasa;
 pub mod entry_batches;
+#[cfg(any(mobile, test))]
+pub mod glance;
 pub mod income_budget;
 pub mod partner_accounts;
 pub mod persons;

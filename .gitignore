@@ -9,12 +9,16 @@ lerna-debug.log*
 
 node_modules/
 dist/
+dist-phone/
 dist-ssr
 *.local
 
 # Tauri / Rust
 target/
 src-tauri/target/
+# Gradle output, also on a branch whose tree lacks src-tauri/gen/android/.gitignore
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/**/build/
 
 # Database
 *.db

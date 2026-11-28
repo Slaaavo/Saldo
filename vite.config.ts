@@ -8,8 +8,10 @@ import path from "path";
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig(async ({ mode }) => ({
   plugins: [yaml(), react(), tailwindcss()],
+
+  build: mode === "phone" ? { outDir: "dist-phone", rollupOptions: { input: "phone.html" } } : undefined,
 
   resolve: {
     alias: {

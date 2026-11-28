@@ -8,6 +8,7 @@ import type {
   FxRateRow,
   BucketLink,
   DbLocationInfo,
+  GlanceState,
   PhoneCopyStatus,
   PickDbFolderResult,
   AccountAssetLink,
@@ -346,6 +347,18 @@ export const getDbLocation = (): Promise<DbLocationInfo> => {
 
 export const getPhoneCopyStatus = (): Promise<PhoneCopyStatus> => {
   return invoke('get_phone_copy_status')
+}
+
+export const getGlanceState = (): Promise<GlanceState> => {
+  return invoke('get_glance_state')
+}
+
+export const pickPhoneCopy = (): Promise<GlanceState> => {
+  return invoke('pick_phone_copy')
+}
+
+export const refreshPhoneCopy = (): Promise<GlanceState> => {
+  return invoke('refresh_phone_copy')
 }
 
 export const pickDbFolder = (): Promise<PickDbFolderResult | null> => {

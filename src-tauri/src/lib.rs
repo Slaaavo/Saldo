@@ -197,6 +197,14 @@ pub async fn smart_fetch_fx_rates(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(desktop)]
+    run_desktop();
+    #[cfg(mobile)]
+    features::glance::phone::run(tauri_context());
+}
+
+#[cfg(desktop)]
+fn run_desktop() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())

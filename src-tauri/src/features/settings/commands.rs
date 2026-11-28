@@ -160,6 +160,7 @@ pub fn get_db_location(state: State<'_, AppState>) -> Result<DbLocationInfo, App
 /// Must be `async` so Tauri runs it off the main thread; `blocking_pick_folder()`
 /// dispatches to the main thread internally and would deadlock on macOS if the
 /// command itself already occupied the main thread.
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn pick_db_folder(
     app: tauri::AppHandle,
