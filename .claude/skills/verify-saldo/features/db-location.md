@@ -24,7 +24,7 @@ Preconditions:
 
 - **Record the data.** Run `evidence.sh db <nn>-before "select (select count(*) from event), (select count(*) from event_data), (select count(*) from account), (select max(id) from event)"`.
 - **Move (`dbloc-move`).** `Settings`, `End` to scroll, `Change...`. In the panel press `cmd+shift+g`, type the empty folder's path, `return`, `Open`. The `Database not found` dialog offers `Cancel`, `Move current database` and `Start fresh`. Click `Move current database`. The window reloads onto the Dashboard and the person filter is back on `All Persons`.
-- **Check it.** `Settings` shows the new path at once, with `Reset to Default`. On disk the folder holds `saldo.db` (plus `-wal`/`-shm` while open) and no `saldo.db.tmp`; the old dev `saldo.db`, `-wal` and `-shm` are gone; `db-location.json` in the dev app-data folder names the new folder. The counts query against the new file matches the one before.
+- **Check it.** `Settings` shows the new path at once, with `Reset to Default`. On disk the folder holds `saldo.db` (plus `-wal`/`-shm` while open), no `saldo.db.tmp`, and a few seconds later `Phone/saldo-phone.db`; the old dev `saldo.db`, `-wal`, `-shm` and `Phone/` are gone; `db-location.json` in the dev app-data folder names the new folder. The counts query against the new file matches the one before.
 - **Reset (`dbloc-reset`).** Click `Reset to Default`, then `Move current database`. The window reloads; Settings shows the default dev path marked `(default)`; `db-location.json` is gone and the target folder is empty. `doctor.sh` is green again.
 
 ## Gotchas

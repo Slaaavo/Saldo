@@ -573,6 +573,14 @@ Gets the `PRAGMA data_version` of the app's database connection. It changes only
 - **Used in:**
   - `src/app/useRefreshOnExternalWrites.ts` (useRefreshOnExternalWrites hook → App: invalidates every query when the window comes back and the version moved)
 
+### `getPhoneCopyStatus`
+
+Gets where the phone copy (`Phone/saldo-phone.db` next to the database) is and its last write in this run of the app: pending, written at a local datetime, or failed with a message.
+
+- **BE command:** `get_phone_copy_status` → `src-tauri/src/features/phone_copy/commands.rs`
+- **Used in:**
+  - `src/features/settings/PhoneCopyLine.tsx` (PhoneCopyLine → SettingsPage, refreshed every 5 s while open)
+
 ---
 
 ## Assets & Custom Units
