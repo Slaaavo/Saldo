@@ -5,12 +5,11 @@ import type { PhoneCopyStatus } from '../../shared/types'
 import { formatDisplayDate } from '../../shared/utils/format'
 import { Label } from '../../shared/ui/label'
 
-// The watcher writes the copy a few seconds after a change, so the line refreshes while Settings is open.
-const REFRESH_MS = 5000
+const STATUS_POLL_MS = 5000
 
 const PhoneCopyLine = () => {
   const { t, i18n } = useTranslation()
-  const { data } = useQuery({ queryKey: ['phone-copy'], queryFn: getPhoneCopyStatus, refetchOnMount: 'always', refetchInterval: REFRESH_MS })
+  const { data } = useQuery({ queryKey: ['phone-copy'], queryFn: getPhoneCopyStatus, refetchOnMount: 'always', refetchInterval: STATUS_POLL_MS })
   if (!data) return null
 
   const statusText = (status: PhoneCopyStatus) => {

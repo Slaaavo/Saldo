@@ -33,7 +33,6 @@ pub struct AppState {
     /// change). An async task that read from one database and wants to write after an await
     /// compares it first, so its result never lands in a different database.
     db_generation: AtomicU64,
-    /// The phone copy's last write in this run, for Settings.
     pub phone_copy: Mutex<features::phone_copy::PhoneCopyState>,
 }
 
@@ -325,8 +324,13 @@ pub fn run() {
             features::find_difference_causes,
             features::get_phone_copy_status,
         ])
-        .run(tauri_context())
-        .expect("error while running tauri application");
+        .build(tauri_context())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                features::phone_copy::flush_on_exit(app);
+            }
+        });
 }
 
 /// The macro embeds the frontend, so a second call would embed it twice.

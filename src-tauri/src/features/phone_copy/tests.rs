@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, OpenFlags};
 
-use super::watcher::{tick, Schedule, QUIET, RETRY};
+use super::watcher::{flush, tick, Schedule, QUIET_AFTER_LAST_COMMIT as QUIET, RETRY};
 use super::*;
 use crate::features::settings::repository::{get_app_setting, set_app_setting};
 use crate::AppState;
@@ -226,4 +226,82 @@ fn the_watcher_follows_a_new_database_location() {
         setting(&moved.join("Phone").join("saldo-phone.db"), "theme").as_deref(),
         Some("moved")
     );
+}
+
+#[test]
+fn a_change_made_right_before_quitting_reaches_the_copy() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = app_state(dir.path());
+    let copy = dir.path().join("Phone").join("saldo-phone.db");
+    let mut watched = None;
+    let t0 = Instant::now();
+    tick(&state, &mut watched, t0);
+    set_app_setting(&state.conn().unwrap(), "theme", "changed-before-quit").unwrap();
+    tick(&state, &mut watched, t0 + Duration::from_secs(1));
+
+    flush(&state, &mut watched);
+
+    assert_eq!(
+        setting(&copy, "theme").as_deref(),
+        Some("changed-before-quit")
+    );
+}
+
+#[test]
+fn quitting_with_nothing_changed_writes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = app_state(dir.path());
+    let copy = dir.path().join("Phone").join("saldo-phone.db");
+    let mut watched = None;
+    tick(&state, &mut watched, Instant::now());
+    let written = std::fs::metadata(&copy).unwrap().modified().unwrap();
+
+    flush(&state, &mut watched);
+
+    assert_eq!(
+        std::fs::metadata(&copy).unwrap().modified().unwrap(),
+        written
+    );
+}
+
+fn leftover(folder: &Path, name: &str, age: Duration) -> PathBuf {
+    let path = folder.join(name);
+    let file = std::fs::File::create(&path).unwrap();
+    file.set_modified(std::time::SystemTime::now() - age)
+        .unwrap();
+    path
+}
+
+#[test]
+fn a_write_cut_off_by_a_dead_process_is_cleared_by_the_next_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let (db_path, conn) = database(dir.path());
+    let folder = dir.path().join("Phone");
+    write(&conn, &db_path, "2026-11-28T14:05:00").unwrap();
+    let minutes = Duration::from_secs(120);
+    leftover(&folder, "saldo-phone.db.99999.tmp", minutes);
+    leftover(&folder, "saldo-phone.db.99999.tmp-journal", minutes);
+    let running = leftover(&folder, "saldo-phone.db.88888.tmp", Duration::ZERO);
+
+    write(&conn, &db_path, "2026-11-28T14:06:00").unwrap();
+
+    assert_eq!(
+        file_names(&folder),
+        ["saldo-phone.db", "saldo-phone.db.88888.tmp"],
+        "a write still running in another process keeps its file"
+    );
+    assert!(running.exists());
+}
+
+#[test]
+fn a_stale_copy_goes_with_its_leftovers_and_its_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let (db_path, conn) = database(dir.path());
+    let folder = dir.path().join("Phone");
+    write(&conn, &db_path, "2026-11-28T14:05:00").unwrap();
+    leftover(&folder, "saldo-phone.db.99999.tmp", Duration::ZERO);
+
+    remove_stale_copy(&db_path).unwrap();
+
+    assert!(!folder.exists());
 }

@@ -283,7 +283,7 @@ fn relocate_db(
         for failure in crate::db::remove_db_files(&old_path) {
             eprintln!("[relocate_db] could not delete the old database file {failure}");
         }
-        if let Err(failure) = crate::features::phone_copy::remove(&old_path) {
+        if let Err(failure) = crate::features::phone_copy::remove_stale_copy(&old_path) {
             eprintln!("[relocate_db] could not delete the old phone copy {failure}");
         }
     }

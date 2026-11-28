@@ -182,7 +182,6 @@ where
     }
 }
 
-/// Whether a write tool's call committed, so the phone copy follows it.
 trait Committed {
     fn committed(&self) -> bool;
 }
@@ -221,7 +220,7 @@ where
             let txn = db.begin_write().map_err(ToolFailure::Unavailable)?;
             let output = handler(txn, input)?;
             if output.committed() {
-                crate::features::phone_copy::write_after_commit(&db.conn, &db.path);
+                crate::features::phone_copy::write_or_log(&db.conn, &db.path);
             }
             output_value(output)
         }),
