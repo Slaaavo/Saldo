@@ -116,8 +116,9 @@ vi.mock('../../shared/api', () => ({
   getAccountsSnapshot: vi.fn(),
   getBulkUpdateExclusions: vi.fn(),
   setBulkUpdateExclusions: vi.fn(),
+  getPhoneCopyStatus: vi.fn(),
 }))
-import { getAccountsSnapshot, getBulkUpdateExclusions } from '../../shared/api'
+import { getAccountsSnapshot, getBulkUpdateExclusions, getPhoneCopyStatus } from '../../shared/api'
 import { makeSnapshot } from '../../shared/testing/snapshotFixtures'
 
 const makeWrapper = () => {
@@ -139,6 +140,7 @@ describe('SettingsPage', () => {
     vi.clearAllMocks()
     ;(getAccountsSnapshot as Mock).mockResolvedValue(makeSnapshot())
     ;(getBulkUpdateExclusions as Mock).mockResolvedValue([])
+    ;(getPhoneCopyStatus as Mock).mockResolvedValue({ path: '/data/Phone/saldo-phone.db', state: 'written', writtenAt: '2026-11-28T14:05:00' })
     hookReturn = {
       currencies: [EUR, USD],
       selectedCurrency: EUR,
@@ -320,6 +322,20 @@ describe('SettingsPage', () => {
     expect(screen.getByText('dataStorage.changeButton')).toBeDisabled()
     expect(screen.getByText('dataStorage.resetButton')).toBeDisabled()
     expect(screen.getByText('dataStorage.disabledInDemoMode')).toBeInTheDocument()
+  })
+
+  it('shows where the phone copy is and when it was written', async () => {
+    render(<SettingsPage />, { wrapper: makeWrapper() })
+
+    expect(await screen.findByText('/data/Phone/saldo-phone.db')).toBeInTheDocument()
+    expect(screen.getByText('dataStorage.phoneCopy.written')).toBeInTheDocument()
+  })
+
+  it('says when the phone copy could not be written', async () => {
+    ;(getPhoneCopyStatus as Mock).mockResolvedValue({ path: '/data/Phone/saldo-phone.db', state: 'failed', message: 'disk full' })
+    render(<SettingsPage />, { wrapper: makeWrapper() })
+
+    expect(await screen.findByText('dataStorage.phoneCopy.failed')).toBeInTheDocument()
   })
 
   // ── Demo Mode section ─────────────────────────────────────────────────

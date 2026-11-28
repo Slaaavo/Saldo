@@ -735,6 +735,12 @@ dataStorage:
   freshButton: "Start fresh"
   noDbFoundCancel: "Cancel"
   confirmResetMessage: "A database was found at the default location. Switch to it? Your current data will remain at its original path."
+  phoneCopy:
+    label: "Copy for the phone"
+    desc: "Saldo writes this file a few seconds after every change. Sync its folder to your phone, then open the file in Saldo for Android."
+    pending: "Writing the first copy…"
+    written: "Written {{date}} at {{time}}"
+    failed: "The copy could not be written: {{error}}"
   toasts:
     fallbackWarning: "Custom database location not found. Using default location."
     externalChanges: "Updated with changes made outside Saldo"

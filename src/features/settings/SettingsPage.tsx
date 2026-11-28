@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import CurrencySelect from '../currency/CurrencySelect'
 import LanguageSelector from './LanguageSelector'
 import BulkUpdateVisibilityModal from './BulkUpdateVisibilityModal'
+import PhoneCopyLine from './PhoneCopyLine'
 import { setBulkUpdateExclusions } from '../../shared/api'
 import { extractErrorMessage } from '../../shared/utils/errors'
 import { useSnapshotQuery } from '../../shared/hooks/useSnapshotQuery'
@@ -122,6 +123,8 @@ const SettingsPage = () => {
             )}
           </div>
         </div>
+
+        <PhoneCopyLine />
       </div>
 
       {/* Section 4: Bulk Update Visibility */}

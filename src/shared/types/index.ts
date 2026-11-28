@@ -396,6 +396,9 @@ export interface DbLocationInfo {
   fallbackWarning: boolean
 }
 
+/** The phone copy's last write in this run of the app (`get_phone_copy_status`). */
+export type PhoneCopyStatus = { path: string } & ({ state: 'pending' } | { state: 'written'; writtenAt: string } | { state: 'failed'; message: string })
+
 export interface PickDbFolderResult {
   folder: string
   dbExists: boolean

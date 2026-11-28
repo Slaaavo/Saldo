@@ -722,6 +722,12 @@ dataStorage:
   toasts:
     fallbackWarning: "Vlastné umiestnenie databázy nebolo nájdené. Používa sa predvolené umiestnenie."
     externalChanges: "Aktualizované o zmeny urobené mimo Salda"
+  phoneCopy:
+    label: "Kópia pre telefón"
+    desc: "Saldo zapíše tento súbor niekoľko sekúnd po každej zmene. Synchronizujte jeho priečinok do telefónu a súbor otvorte v Salde pre Android."
+    pending: "Zapisuje sa prvá kópia…"
+    written: "Zapísaná {{date}} o {{time}}"
+    failed: "Kópiu sa nepodarilo zapísať: {{error}}"
   errors:
     change: "Nepodarilo sa zmeniť umiestnenie databázy: {{error}}"
     reset: "Nepodarilo sa obnoviť umiestnenie databázy: {{error}}"

@@ -8,6 +8,7 @@ import type {
   FxRateRow,
   BucketLink,
   DbLocationInfo,
+  PhoneCopyStatus,
   PickDbFolderResult,
   AccountAssetLink,
   AssetPurchasePreview,
@@ -341,6 +342,10 @@ export const isDemoMode = (): Promise<boolean> => {
 
 export const getDbLocation = (): Promise<DbLocationInfo> => {
   return invoke('get_db_location')
+}
+
+export const getPhoneCopyStatus = (): Promise<PhoneCopyStatus> => {
+  return invoke('get_phone_copy_status')
 }
 
 export const pickDbFolder = (): Promise<PickDbFolderResult | null> => {
