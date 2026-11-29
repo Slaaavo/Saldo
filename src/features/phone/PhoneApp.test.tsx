@@ -91,17 +91,16 @@ describe('PhoneApp', () => {
     expect(await screen.findByText('Account 9')).toBeInTheDocument()
   })
 
-  it('keeps the numbers when a check finds the same copy', async () => {
+  it('computes the numbers again on every check, as on a new day with the same copy', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     renderApp()
-    await screen.findByText('Account 1')
-    await act(() => vi.advanceTimersByTimeAsync(0))
-    const loads = (getAccountsSnapshot as Mock).mock.calls.length
+    expect(await screen.findByText('Account 1')).toBeInTheDocument()
+    ;(getAccountsSnapshot as Mock).mockResolvedValue(makeSnapshot({ rows: [makeRow({ accountId: 9, accountName: 'Account 9' })] }))
 
     await act(() => vi.advanceTimersByTimeAsync(CHECK_EVERY_MS))
 
     expect(refreshPhoneCopy).toHaveBeenCalledTimes(2)
-    expect(getAccountsSnapshot).toHaveBeenCalledTimes(loads)
+    expect(await screen.findByText('Account 9')).toBeInTheDocument()
   })
 
   it('shows Left to Spend and folds the other totals until tapped', async () => {

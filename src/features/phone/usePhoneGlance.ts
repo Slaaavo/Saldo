@@ -11,11 +11,8 @@ export const useGlanceState = () => useQuery({ queryKey: GLANCE_KEY, queryFn: ge
 export const usePhoneFile = () => {
   const queryClient = useQueryClient()
   const onSuccess = (state: GlanceState) => {
-    const before = queryClient.getQueryData<GlanceState>(GLANCE_KEY)
     queryClient.setQueryData(GLANCE_KEY, state)
-    if (before?.shown?.writtenAt !== state.shown?.writtenAt) {
-      void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== GLANCE_KEY[0] })
-    }
+    void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== GLANCE_KEY[0] })
   }
   const pick = useMutation({ mutationFn: pickPhoneCopy, onSuccess })
   const refresh = useMutation({ mutationFn: refreshPhoneCopy, onSuccess })
