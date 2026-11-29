@@ -2,13 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import PhoneDashboard from './PhoneDashboard'
 import ProblemNote from './ProblemNote'
-import { useGlanceState, usePhoneFile, useRefreshWhenShown } from './usePhoneGlance'
+import { useCheckWhileShown, useGlanceState, usePhoneFile } from './usePhoneGlance'
 
 const PhoneApp = () => {
   const { t } = useTranslation()
   const glance = useGlanceState()
-  const { pick, refresh } = usePhoneFile()
-  useRefreshWhenShown(refresh)
+  const { pick, refresh, autoCheck } = usePhoneFile()
+  useCheckWhileShown(autoCheck)
 
   if (!glance.data) return null
   const { shown, problem } = glance.data

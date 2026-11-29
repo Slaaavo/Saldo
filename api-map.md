@@ -591,7 +591,7 @@ Android app only. Gets the copy the phone shows (`shown.writtenAt`, or `null` be
 
 ### `pickPhoneCopy`
 
-Android app only. Opens Android's file picker, keeps the permission to read the picked file, and adopts it as the copy the phone shows. Returns the new glance state.
+Android app only. Opens Android's folder picker, keeps the permission to read the picked folder, and adopts its `saldo-phone.db` as the copy the phone shows. Returns the new glance state.
 
 - **BE command:** `pick_phone_copy` → `src-tauri/src/features/glance/phone.rs` (through `PhoneFilePlugin.kt`)
 - **Used in:**
@@ -599,11 +599,11 @@ Android app only. Opens Android's file picker, keeps the permission to read the 
 
 ### `refreshPhoneCopy`
 
-Android app only. Reads the picked file again and adopts it when it passes the checks; otherwise keeps the last good copy and reports the problem.
+Android app only. Reads `saldo-phone.db` from the picked folder again when it changed since the last copy, and adopts it when it passes the checks; otherwise keeps the last good copy and reports the problem.
 
 - **BE command:** `refresh_phone_copy` → `src-tauri/src/features/glance/phone.rs` (through `PhoneFilePlugin.kt`)
 - **Used in:**
-  - `src/features/phone/usePhoneGlance.ts` (usePhoneFile and useRefreshWhenShown → PhoneApp: on start, when the app comes back to the screen, and the Refresh button)
+  - `src/features/phone/usePhoneGlance.ts` (usePhoneFile and useCheckWhileShown → PhoneApp: on start, when the app comes back to the screen, every 10 s while it is on screen, and the Refresh button)
 
 ---
 

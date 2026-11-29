@@ -1,11 +1,12 @@
-import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SelectedPersonProvider } from '@/app/SelectedPersonContext'
 import type { GlanceState } from '@/shared/types'
 import { makeMetric, makeRow, makeSnapshot } from '@/shared/testing/snapshotFixtures'
 import PhoneApp from './PhoneApp'
+import { CHECK_EVERY_MS } from './usePhoneGlance'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -55,7 +56,11 @@ describe('PhoneApp', () => {
     )
   })
 
-  it('asks for the file before a copy was picked, and opens the picker', async () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('asks for the folder before a copy was picked, and opens the picker', async () => {
     ;(getGlanceState as Mock).mockResolvedValue({ shown: null, problem: null })
     ;(refreshPhoneCopy as Mock).mockResolvedValue({ shown: null, problem: null })
     ;(pickPhoneCopy as Mock).mockResolvedValue(SHOWN)
@@ -67,11 +72,36 @@ describe('PhoneApp', () => {
     expect(await screen.findByText('metrics.leftToSpend')).toBeInTheDocument()
   })
 
-  it('reads the picked file again when it starts', async () => {
+  it('reads the copy again when it starts', async () => {
     renderApp()
 
     await screen.findByText('metrics.leftToSpend')
     expect(refreshPhoneCopy).toHaveBeenCalledOnce()
+  })
+
+  it('checks the file every 10 seconds while open and shows a newer copy', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderApp()
+    expect(await screen.findByText('Account 1')).toBeInTheDocument()
+    ;(refreshPhoneCopy as Mock).mockResolvedValue({ ...SHOWN, shown: { writtenAt: '2026-11-29T19:30:00' } })
+    ;(getAccountsSnapshot as Mock).mockResolvedValue(makeSnapshot({ rows: [makeRow({ accountId: 9, accountName: 'Account 9' })] }))
+
+    await act(() => vi.advanceTimersByTimeAsync(CHECK_EVERY_MS))
+
+    expect(await screen.findByText('Account 9')).toBeInTheDocument()
+  })
+
+  it('keeps the numbers when a check finds the same copy', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderApp()
+    await screen.findByText('Account 1')
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    const loads = (getAccountsSnapshot as Mock).mock.calls.length
+
+    await act(() => vi.advanceTimersByTimeAsync(CHECK_EVERY_MS))
+
+    expect(refreshPhoneCopy).toHaveBeenCalledTimes(2)
+    expect(getAccountsSnapshot).toHaveBeenCalledTimes(loads)
   })
 
   it('shows Left to Spend and folds the other totals until tapped', async () => {
@@ -94,7 +124,7 @@ describe('PhoneApp', () => {
     expect(screen.getByText('Account 4')).toBeInTheDocument()
   })
 
-  it.each(['notPhoneCopy', 'unreadable'] as const)('keeps the last copy on screen and offers to open a file again after %s', async (problem) => {
+  it.each(['notPhoneCopy', 'unreadable', 'noCopyInFolder'] as const)('keeps the last copy on screen and offers to choose the folder again after %s', async (problem) => {
     ;(refreshPhoneCopy as Mock).mockResolvedValue({ ...SHOWN, problem })
     ;(pickPhoneCopy as Mock).mockResolvedValue(SHOWN)
     renderApp()

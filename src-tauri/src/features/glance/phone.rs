@@ -19,8 +19,10 @@ pub struct PhoneFile<R: Runtime>(PluginHandle<R>);
 #[serde(tag = "state", rename_all = "camelCase")]
 enum FileReply {
     Cancelled,
-    None,
+    NoFolder,
     NoAccess,
+    Missing,
+    Unchanged,
     Copied { path: PathBuf },
 }
 
@@ -115,8 +117,11 @@ async fn ask(files: &PhoneFile<Wry>, command: &'static str) -> Result<FileReply,
 fn apply(reply: FileReply, app_state: &AppState, glance: &Glance) -> Result<GlanceState, AppError> {
     let mut state = lock(glance)?;
     match reply {
-        FileReply::Cancelled | FileReply::None => {}
+        FileReply::Cancelled | FileReply::Unchanged => {}
+        FileReply::NoFolder if state.shown.is_some() => state.problem = Some(Problem::NoAccess),
+        FileReply::NoFolder => {}
         FileReply::NoAccess => state.problem = Some(Problem::NoAccess),
+        FileReply::Missing => state.problem = Some(Problem::NoCopyInFolder),
         FileReply::Copied { path } => match adopt(&path, &glance.dir) {
             Ok((conn, kept)) => {
                 let shown_now = shown(&conn);

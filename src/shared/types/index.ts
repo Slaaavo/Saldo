@@ -398,7 +398,7 @@ export interface DbLocationInfo {
 
 export type PhoneCopyStatus = { path: string } & ({ state: 'pending' } | { state: 'written'; writtenAt: string } | { state: 'failed'; message: string })
 
-export type GlanceProblem = 'unreadable' | 'notPhoneCopy' | 'newerSaldo' | 'cannotOpen' | 'noAccess'
+export type GlanceProblem = 'unreadable' | 'noCopyInFolder' | 'notPhoneCopy' | 'newerSaldo' | 'cannotOpen' | 'noAccess'
 
 export interface GlanceState {
   shown: { writtenAt: string | null } | null

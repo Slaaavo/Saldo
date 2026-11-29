@@ -17,6 +17,7 @@ const KEPT_SUFFIX: &str = ".db";
 pub enum Problem {
     /// Not a whole SQLite database, for example while a sync is still writing it.
     Unreadable,
+    NoCopyInFolder,
     NotPhoneCopy,
     NewerSaldo,
     CannotOpen,
