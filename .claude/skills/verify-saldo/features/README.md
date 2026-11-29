@@ -51,7 +51,7 @@ Keep implementation details out of the map. Name only user paths, stable handles
 - [Account reorder](./account-reorder.md): drag accounts into a new order, also under a person filter without moving other persons' accounts.
 - [eKasa receipt import](./ekasa-import.md): import a receipt from its QR code, with the duplicate warning and the error step for non-eKasa codes.
 - [Database location](./db-location.md): move, switch, start fresh or reset the database folder from Settings.
-- [Phone app on Android](./phone-app.md): the read-only Android app on an emulator, driven with `adb`: picking the copy, the same numbers as the Mac, folded totals and rows, the person switch, refresh, a half-synced file and a restart.
+- [Phone app on Android](./phone-app.md): the read-only Android app on an emulator, driven with `adb`: its launcher icon and name, picking the copy, the same numbers as the Mac, folded totals and rows, the person switch, refresh, a half-synced file and a restart.
 - [Phone copy](./phone-copy.md): the one-file copy Saldo writes next to the database after every change for the phone app, its line in Settings, and that demo mode never reaches it while `saldo mcp` does.
 - [Tax forecast](./tax-forecast.md): a tax model's sheet of the year so far and the rest of the year, Update figures, minimum tax, the revenue bracket bound, and why an entry doesn't count.
 - [Asset business use and private-use expenses](./asset-business-use.md): a mixed-use asset's purchase split, dated share changes, the lost VAT entry, and the Also used privately switch on expenses, eKasa rules and `saldo mcp` lines.

@@ -4,6 +4,7 @@ The read-only Android app opens `saldo-phone.db` (the [phone copy](./phone-copy.
 
 ## Sub-features
 
+- `pa-icon` shows the Saldo S on white, whole inside the launcher's round mask, under the name `Saldo`.
 - `pa-empty` asks for `saldo-phone.db` before a file was picked.
 - `pa-pick` opens the picker, adopts the file and shows the same numbers as the Mac.
 - `pa-totals` folds the other totals under Left to Spend until tapped.
@@ -31,6 +32,7 @@ Preconditions:
 
 Drive the emulator with `adb`, not computer use: `adb shell am start -n com.teamsumbal.saldo/.MainActivity` (the launcher's `monkey` refuses), `adb shell input tap <x> <y>` in device pixels (1080 × 2400), `adb shell uiautomator dump /sdcard/ui.xml` then `adb shell cat /sdcard/ui.xml` for element bounds, and `adb exec-out screencap -p > <file>.png` for screenshots, which the Read tool shows at 900 × 2000 (multiply by 1.2 for taps).
 
+- **Icon (`pa-icon`).** `adb shell input keyevent KEYCODE_HOME`, then `adb shell input swipe 540 1900 540 600 300` opens the app drawer. The uiautomator dump has a node with `content-desc="Saldo"` and `text="Saldo"`. A screenshot cropped to its bounds shows the orange and blue S on a white circle, with both pointed tips inside the circle. Tauri's default icon is two yellow and teal rings.
 - **Empty (`pa-empty`).** A fresh install shows `Open your Saldo copy` and the button `Open saldo-phone.db`.
 - **Pick (`pa-pick`).** Tap the button, the picker's menu, the device root, `Download`, `Phone`, `saldo-phone.db`. The dashboard shows `Data from <the copy's stamp>` and the Left to Spend, accounts and check lines that Saldo Dev's dashboard shows for the same data.
 - **Totals (`pa-totals`).** Tap `Other totals`: the other headline totals list under Left to Spend with the Mac's values.
@@ -45,4 +47,5 @@ Drive the emulator with `adb`, not computer use: `adb shell am start -n com.team
 
 - Last driven end to end on 2026-11-28 on the emulator with the Saldo Dev copy of run `20261128-140423-feat-phone-copy`: all sub-features. Left to Spend 31 171.40 EUR and Total Balance 26 351.40 EUR matched Saldo Dev's dashboard.
 - MEGA itself was not driven: the user's phone sync is the check that remains.
+- `pa-icon` was last driven on 2026-11-29 with the debug APK, on the Pixel launcher's round mask. Other phones' launchers use other mask shapes. The S stays inside Android's 66 dp safe circle, which every mask shape contains.
 - Drive the recipe with the debug APK: `run-as` works only on a debuggable app. The phone runs the release APK (see `CLAUDE.md` → Commands), and the two have different keys, so `adb uninstall com.teamsumbal.saldo` before switching between them. The release APK was last checked on 2026-11-28: `apksigner verify --print-certs` shows `CN=Saldo`, `run-as` says `package not debuggable`, and pick, refresh and restart work as with the debug APK.
