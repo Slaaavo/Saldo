@@ -79,6 +79,20 @@ android {
     }
 }
 
+val signsRelease = android.signingConfigs.findByName("release") != null
+val universalReleaseApks = layout.buildDirectory.dir("outputs/apk/universal/release")
+
+tasks.matching { it.name == "assembleUniversalRelease" }.configureEach {
+    doLast {
+        val dir = universalReleaseApks.get().asFile
+        val saldoApk = dir.resolve("saldo.apk")
+        saldoApk.delete()
+        if (signsRelease) {
+            dir.resolve("app-universal-release.apk").copyTo(saldoApk)
+        }
+    }
+}
+
 rust {
     rootDirRel = "../../../"
 }

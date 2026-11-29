@@ -42,9 +42,11 @@ pnpm test:e2e           # Playwright; requires `pnpm tauri dev` already running 
 # Android phone app (needs JDK 17 and the Android SDK and NDK; ~/Library/Android/sdk on this Mac)
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk NDK_HOME=$HOME/Library/Android/sdk/ndk/27.0.11718014
 pnpm tauri android build --apk --debug --target aarch64   # src-tauri/gen/android/app/build/outputs/apk/universal/debug/
-pnpm tauri android build --apk --target aarch64           # the phone's release APK, in .../apk/universal/release/
+pnpm tauri android build --apk --target aarch64           # the phone's release APK, .../apk/universal/release/saldo.apk
 # Release signing: ~/.android/saldo-release.jks (alias saldo), password in the login keychain under the service
-# saldo-android-release. Without the key file the release APK comes out unsigned. Debug and release use different
+# saldo-android-release. Without the key file the release APK comes out unsigned, and no saldo.apk is written.
+# saldo.apk is a copy of Gradle's app-universal-release.apk (app/build.gradle.kts). The original stays, because the
+# build's last line prints its path and a renamed file would leave that path missing or stale. Debug and release use different
 # keys, so the phone has to uninstall one before it can install the other. On another Mac, restore the key from its
 # backup and store its password with `security add-generic-password -a saldo -s saldo-android-release -w`.
 pnpm build:phone        # the phone page alone, into dist-phone/
