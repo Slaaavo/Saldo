@@ -22,7 +22,7 @@ Read the [feature map](features/README.md) and pick the feature file that matche
 - **One run per machine.** Vite holds port 1420 with `strictPort`, so only one `tauri dev` can run at a time. If the port is taken, another session owns it. Wait for it to free up, and never stop a run you didn't launch.
 - **Kill by pid, never by name.** `cleanup.sh` stops only processes whose executable or working directory is inside this worktree.
 - **Sandbox.** These helpers must run with `dangerouslyDisableSandbox: true`: `launch.sh` (it starts a GUI app and writes `~/Library`), `evidence.sh` and `cleanup.sh` (they write `~/Library/Logs` and send signals), `reset-dev-db.sh` (it writes `~/Library/Application Support`), and `wait-ready.sh` (inside the sandbox it cannot see `launch.sh`'s process and reports "launch.sh exited before the app came up" while the build still runs; seen on 2026-11-20). `doctor.sh` is read-only and works either way.
-- **The real DB is out of scope.** The dev app never opens the real `saldo.db` or follows the real `db-location.json`, because both belong to the `com.teamsumbal.saldo` folder. The backup rule in slavo-mode-mini applies only to plain `pnpm tauri dev`, which uses the real identifier, and this skill never runs that.
+- **The real DB is out of scope.** The dev app never opens the real `saldo.db` or follows the real `db-location.json`, because both belong to the `com.teamsumbal.saldo` folder. The backup rule in `.claude/slavo-mode-mini.md` applies only to plain `pnpm tauri dev`, which uses the real identifier, and this skill never runs that.
 
 ## Launch
 
