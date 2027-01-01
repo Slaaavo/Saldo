@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useRouterState } from '@tanstack/react-router'
-import { cn } from '@/shared/lib/utils'
-import { DatePicker } from '../ui/date-picker'
 import { Label } from '../ui/label'
-import { useTimeMachine } from '../../app/useTimeMachine'
 import PersonSelector from '../../features/dashboard/PersonSelector'
+import TimeMachinePicker from '../../features/dashboard/TimeMachinePicker'
 
 interface Props {
   pageTitle: string
@@ -12,7 +10,6 @@ interface Props {
 
 const Header = ({ pageTitle }: Props) => {
   const { t } = useTranslation()
-  const { asOf, travelTo, backToLive } = useTimeMachine()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
   const showDatePicker = pathname === '/dashboard'
@@ -30,15 +27,7 @@ const Header = ({ pageTitle }: Props) => {
             <Label htmlFor="date-picker" className="text-sm font-medium text-muted-foreground">
               {t('header.date')}
             </Label>
-            <DatePicker
-              id="date-picker"
-              value={asOf.kind === 'at' ? asOf.until : undefined}
-              onChange={(date) => (date ? travelTo(date) : backToLive())}
-              placeholder={t('timeMachine.live')}
-              clearable
-              showToday={false}
-              className={cn('w-48', asOf.kind === 'at' && 'border-amber-500 text-amber-800 dark:border-amber-500/70 dark:text-amber-300')}
-            />
+            <TimeMachinePicker id="date-picker" className="w-48" />
           </>
         )}
       </div>
