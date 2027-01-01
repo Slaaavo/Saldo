@@ -15,7 +15,7 @@ const PhoneApp = () => {
   const onOpen = () => pick.mutate()
 
   return (
-    <div className="min-h-dvh bg-background pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1.5rem)] text-foreground">
+    <div className="min-h-dvh bg-background pb-[max(env(safe-area-inset-bottom),1rem)] pt-(--inset-top) text-foreground [--inset-top:max(env(safe-area-inset-top),1.5rem)]">
       {shown ? (
         <PhoneDashboard writtenAt={shown.writtenAt} problem={problem} refreshing={refresh.isPending} onRefresh={() => refresh.mutate()} onOpen={onOpen} />
       ) : (

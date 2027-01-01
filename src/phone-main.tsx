@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { queryClient } from './app/queryClient'
 import { SelectedPersonProvider } from './app/SelectedPersonContext'
+import { TimeMachineProvider } from './app/TimeMachineContext'
 import PhoneApp from './features/phone/PhoneApp'
 
 if (navigator.language.toLowerCase().startsWith('sk')) {
@@ -16,7 +17,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <SelectedPersonProvider>
-        <PhoneApp />
+        <TimeMachineProvider>
+          <PhoneApp />
+        </TimeMachineProvider>
         <Toaster theme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'} richColors position="top-center" />
       </SelectedPersonProvider>
     </QueryClientProvider>

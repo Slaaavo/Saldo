@@ -1,6 +1,6 @@
 # Phone app on Android
 
-The read-only Android app reads `saldo-phone.db` (the [phone copy](./phone-copy.md)) from the `Phone` folder chosen in Android's folder picker, keeps its own copy, and shows the live dashboard: Left to Spend big, the other totals on tap, then accounts with their check lines, buckets and assets, three of each with the rest on tap, and the person switch. It keeps access to the folder, not the file, and finds the file in it by name. It checks the file on start, when it comes back to the screen, every 10 s while it is on screen and on Refresh, copies it only when its document id, modification time or size changed, and keeps the last good copy when a file cannot be used.
+The read-only Android app reads `saldo-phone.db` (the [phone copy](./phone-copy.md)) from the `Phone` folder chosen in Android's folder picker, keeps its own copy, and shows the live dashboard: Left to Spend big, the other totals on tap, then accounts with their check lines, buckets and assets, three of each with the rest on tap, and the person switch. A date field above the totals is the Mac's time machine: a picked day shows every number as of the end of that day. It keeps access to the folder, not the file, and finds the file in it by name. It checks the file on start, when it comes back to the screen, every 10 s while it is on screen and on Refresh, copies it only when its document id, modification time or size changed, and keeps the last good copy when a file cannot be used.
 
 ## Sub-features
 
@@ -10,6 +10,7 @@ The read-only Android app reads `saldo-phone.db` (the [phone copy](./phone-copy.
 - `pa-totals` folds the other totals under Left to Spend until tapped.
 - `pa-rows` shows three rows per group and the rest after `Show all N`.
 - `pa-person` switches every number to one person.
+- `pa-time-machine` shows every number as of the end of a picked day under an amber note that stays at the top while the page scrolls. The day stays when the user leaves the app and when a newer file arrives, until `Back to live` or the `×`. A fresh start is live.
 - `pa-refresh` reads a newer synced file on Refresh and on start.
 - `pa-replaced` keeps reading the folder after a sync deletes the file through Android's document system and writes a new one, as MEGA's sync does.
 - `pa-watch` shows a newer file within 10 s while the app stays open, and copies nothing while the file is unchanged.
@@ -24,6 +25,7 @@ The read-only Android app reads `saldo-phone.db` (the [phone copy](./phone-copy.
 - The Saldo app on the phone, after a MEGA sync of the Mac's `Phone` folder to the phone's storage.
 - `Choose the Phone folder` on the first screen, then the picker's storage root (the device name), the synced folder, `USE THIS FOLDER` and `ALLOW`.
 - The refresh icon next to `Data from <day>, <time>`.
+- The date field under it, which reads `Live` until a day is picked.
 
 ## Driving it with computer use
 
@@ -41,6 +43,7 @@ Drive the emulator with `adb`, not computer use: `adb shell am start -n com.team
 - **Totals (`pa-totals`).** Tap `Other totals`: the other headline totals list under Left to Spend with the Mac's values.
 - **Rows (`pa-rows`).** With four or more accounts, three show and `Show all 4` adds the rest.
 - **Person (`pa-person`).** Tap the switch and a person: every total and group follows.
+- **Time machine (`pa-time-machine`).** The data needs entries on both sides of the day to pick. Note the Mac's numbers for that day first (`snap-time-machine` in [dashboard-snapshot.md](./dashboard-snapshot.md)). Tap the date field, the left arrow for an earlier month, and the day: the note `Time machine: balances as of <day>. …` shows, the totals and rows equal the Mac's for that day, and no check lines show. Scroll: the note stays at the top, and no row shows through it. `KEYCODE_HOME`, wait, and start Saldo again: the same day. Push a later copy with another amount before that day: within 10 s the stamp and the day's numbers follow. Tap `Back to live`, then pick again and tap the `×` in the field: both return to live with the check lines. Pick a day, `am force-stop` and start: live.
 - **Refresh (`pa-refresh`).** Push a later copy over the synced file and tap the refresh icon: the stamp, the bucket's `Off` and Left to Spend follow.
 - **Replaced (`pa-replaced`).** Open the folder in the Files app with `adb shell am start -a android.intent.action.VIEW -d "content://com.android.externalstorage.documents/document/primary%3ADownload%2FPhone" -t vnd.android.document/directory`, long-press `saldo-phone.db` (`adb shell input swipe x y x y 900`), tap `Delete` and `OK`, push a later copy, and start Saldo again: the later stamp shows with no note. `adb shell dumpsys activity permissions | grep -c "tree/primary%3ADownload%2FPhone"` stays 1. Before this branch the app kept a grant on the file itself, the Files-app delete dropped it to 0, and Saldo said `Saldo can no longer read the file. Open it again.`, which is what the user saw after a MEGA sync on 2026-11-29.
 - **Watch (`pa-watch`).** With Saldo in front, note `adb shell run-as com.teamsumbal.saldo ls` (one `saldo-phone-<n>.db`), wait 25 s: `<n>` stays. Then replace the file the way a sync app with storage access does: push a later copy into `/sdcard/Download/Phone/.debris/incoming.tmp`, `mv` the old file into `.debris`, and `mv` the new one into place. Within about 10 s, with no tap, the stamp follows.
@@ -52,6 +55,8 @@ Drive the emulator with `adb`, not computer use: `adb shell am start -n com.team
 ## Gotchas
 
 - Last driven end to end on 2026-11-29 on the emulator with Saldo Dev copies, on branch `fix/phone-refresh-after-sync`: every sub-feature except `pa-icon`, `pa-totals`, `pa-rows` and `pa-person`, which that branch did not touch (last driven on 2026-11-28 and 2026-11-29). Evidence in `~/Library/Logs/verify-saldo/20261129-1913-fix-phone-refresh-after-sync/`.
+- `pa-time-machine`, `pa-totals`, `pa-rows`, `pa-person`, `pa-watch` (a newer file) and `pa-restart` were driven on 2027-01-01 on branch `feat/phone-time-machine`, in run `20270101-153309-feat-phone-time-machine`. The time machine was also driven in Slovak, in dark mode and at 360 dp wide, where the note takes four lines.
+- To try another screen size or language, stop the app, then `adb shell wm size 720x1280`, `adb shell wm density 320` and `adb shell cmd locale set-app-locales com.teamsumbal.saldo --locales sk-SK`, and start it. A density change while Saldo runs ends its process. Undo the size with `wm size reset` and `wm density reset`. Undo the language with `adb shell cmd locale set-app-locales com.teamsumbal.saldo` and `adb shell pm clear com.teamsumbal.saldo`, because the web view stays in Slovak until the app's data is cleared. Dark mode (`adb shell cmd uimode night yes`) also shows only after a restart.
 - `adb push` over the synced file writes it in place and never takes a grant away, so it cannot show the bug MEGA hit. Only a delete or move through the document system (the Files app here) does. A raw `mv` from `adb shell` keeps even a grant on the file itself.
 - MEGA itself was not driven: the user's phone sync is the check that remains. The user's MEGA app syncs the Phone folder to a folder in the phone's storage.
 - `pa-icon` was last driven on 2026-11-29 with the debug APK, on the Pixel launcher's round mask. Other phones' launchers use other mask shapes. The S stays inside Android's 66 dp safe circle, which every mask shape contains.

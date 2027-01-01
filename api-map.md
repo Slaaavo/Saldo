@@ -54,6 +54,7 @@ Returns every account, bucket and asset balance live (no cutoff) or at a picked 
     - → `src/app/AppModals.tsx` (AppModals, live)
     - → `src/app/useModalActions.ts` (useModalActions hook, live)
     - → `src/features/dashboard/DashboardView.tsx` (DashboardView, live or the time-machine date)
+    - → `src/features/phone/PhoneDashboard.tsx` (PhoneDashboard, live or the time-machine date)
     - → `src/features/ledger/LedgerPage.tsx` (LedgerPage, live)
     - → `src/features/settings/SettingsPage.tsx` (SettingsPage, live)
     - → `src/features/transactions/BulkUpdateBalanceModal.tsx` (BulkUpdateBalanceModal, at the dialog's date)
